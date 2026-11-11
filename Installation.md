@@ -1,5 +1,3 @@
-# Installation
-
 ## Download the Latest Release
 
 Download the latest solution files from the [M365 Service Health releases](https://github.com/spsprinkles/m365-service-health/releases) page. Each release includes the flow packages for every supported environment.
