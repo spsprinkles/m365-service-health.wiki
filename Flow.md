@@ -1,35 +1,130 @@
-### Overview
+# Power Automate Flow
 
-The application uses a Power Automate Flow to retrieve data from the API call add items to the SharePoint list.
+## Overview
 
-#### Default Environment (Commercial & GCC)
+The M365 Service Health App uses a Power Automate flow to get service health data from the Microsoft Graph API and save it to a SharePoint Online list. Because all users have read access to that list, the app can show service health information to everyone without granting administrator access to the Microsoft 365 admin center.
 
-* MessageCenter.zip
-* MessageCenterCleanup.zip
+### How It Works
 
-#### DoD Environment
+| Step | Description |
+|------|-------------|
+| 1. **Authenticate** | The flow uses an app registration in Microsoft Entra ID to request an access token for Microsoft Graph. |
+| 2. **Get data** | The flow calls the Microsoft Graph API to get the latest service health information. |
+| 3. **Store data** | The flow creates or updates items in the SharePoint list. |
+| 4. **Display data** | The M365 Service Health App reads the list and shows the information to users. |
 
-The DoD packages will target the appropriate graph endpoints.
+A separate **Clean-Up** flow deletes list items older than the retention period, so the list doesn't grow too large.
 
-* MessageCenterDoD.zip
-* MessageCenterCleanupDoD.zip
+---
 
-#### Higher Impact Levels
+## Flow Packages
 
-For higher impace levels, it is important **before** you try to import the zip file containing the **Flow**, you'll need to follow these instructions: 
- - Extract the zip file
- - Double-click the **Microsoft.Flow** folder
- - Double-click the **flows** folder
- - Double-click the **<GUID>** folder
- - Open the **definitions.json** file with a text editor
+Download the packages that match your Microsoft 365 cloud environment from the [M365 Service Health releases](https://github.com/spsprinkles/m365-service-health/releases) page.
 
- > [IMPORTANT]
-> There will be 3 URLs and 3 IDs (list IDs) that you will need to update to properly import the flow into your environment.
-1. Site URL that will host the M365 Service Health App
-2. The list ID of the list created during the [Install](#install-list) process. To obtain the List ID, open the list, click List settings.  Locate the List ID at the end of the URL.  The actual "ID" is between **%7B** and **%7D**.
+| Environment | Main Flow | Clean-Up Flow |
+|-------------|-----------|---------------|
+| **Default** (Commercial and GCC) | `MessageCenter.zip` | `MessageCenterCleanup.zip` |
+| **DoD** | `MessageCenterDoD.zip` | `MessageCenterCleanupDoD.zip` |
 
-- In the definition.json file, locate the first of three **OpenApiConnection** sections.
-- Replace the URL in the "dataset" line with your Site URL from #2 above.
-- Replace the `<GUID>` in the "table" line with the List ID from #2 above. 
-3. Repeat for the two other **OpenAPIConnection** sections in the definition.json file.
-4. Save the file.
+### Default Environment (Commercial and GCC)
+
+Use these packages for Commercial and GCC tenants. They target the standard Microsoft Graph endpoints.
+
+- `MessageCenter.zip`
+- `MessageCenterCleanup.zip`
+
+### DoD Environment
+
+Use these packages for DoD tenants. They are preconfigured with the DoD Microsoft Graph endpoints.
+
+- `MessageCenterDoD.zip`
+- `MessageCenterCleanupDoD.zip`
+
+---
+
+## Higher Impact Levels
+
+> [!WARNING]
+> In higher impact level environments, you must edit the flow package **before** you import it. If you import an unedited package, the import may fail or the flow may point to the wrong SharePoint site and list.
+
+### Before You Begin
+
+Collect the following information:
+
+| Item | Description |
+|------|-------------|
+| **Site URL** | The full URL of the SharePoint site that hosts the M365 Service Health App (for example, `https://contoso.sharepoint.us/sites/ServiceHealth`). |
+| **List ID** | The unique ID (GUID) of the list created during the [Install](https://github.com/spsprinkles/m365-service-health/wiki/Installation#install-list) process. |
+
+#### Find the List ID
+
+1. Go to the SharePoint list created during installation.
+2. Select **Settings** (gear icon) > **List settings**.
+3. Look at the browser address bar. The URL ends with a value like this:
+
+   ```
+   List=%7B12345678-ABCD-1234-ABCD-123456789ABC%7D
+   ```
+
+4. Copy the value **between** `%7B` and `%7D`. This is the List ID.
+
+   ```
+   12345678-ABCD-1234-ABCD-123456789ABC
+   ```
+
+> **Note:** `%7B` and `%7D` are the URL-encoded forms of `{` and `}`. Don't include them in the List ID.
+
+### Step 1: Extract the Flow Package
+
+1. Extract the flow package (`.zip`) to a local folder.
+2. Open the **Microsoft.Flow** folder.
+3. Open the **flows** folder.
+4. Open the subfolder inside it. Its name is a GUID.
+5. Open **definition.json** in a text editor, such as Visual Studio Code or Notepad++.
+
+### Step 2: Update the Connection References
+
+> [!IMPORTANT]
+> **definition.json** contains **three** `OpenApiConnection` sections. Update **all three** with your Site URL and List ID.
+
+For **each** `OpenApiConnection` section:
+
+1. Search for `OpenApiConnection` to find the next section.
+2. In the `dataset` line, replace the existing URL with your **Site URL**.
+3. In the `table` line, replace `<GUID>` with your **List ID**.
+
+Example (before):
+
+```json
+"dataset": "https://<existing-site-url>",
+"table": "<GUID>"
+```
+
+Example (after):
+
+```json
+"dataset": "https://contoso.sharepoint.us/sites/ServiceHealth",
+"table": "12345678-ABCD-1234-ABCD-123456789ABC"
+```
+
+4. Repeat these steps for the remaining `OpenApiConnection` sections.
+
+### Step 3: Save and Repackage
+
+1. Save **definition.json**.
+2. Go back to the root of the extracted folder, which contains **Microsoft.Flow** and **manifest.json**.
+3. Select **all of the contents** of the root folder and compress them into a new `.zip` file.
+
+> [!CAUTION]
+> Zip the **contents** of the root folder, not the root folder itself. If the package has an extra top-level folder, Power Automate rejects it during import.
+
+### Step 4: Verify Your Changes
+
+Before you import the package, confirm that:
+
+- [ ] All **three** `dataset` values point to your Site URL.
+- [ ] All **three** `table` values contain your List ID.
+- [ ] No `<GUID>` placeholders remain in the file.
+- [ ] The file is still valid JSON, with no missing quotes, commas or brackets.
+
+Once you verify your changes, the package is ready to import into Power Automate.
