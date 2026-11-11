@@ -1,5 +1,3 @@
-## SPFx Solution
-
 The application will require you to download the `m365-service-health.sppkg` SPFx package.
 
 ### App Catalog

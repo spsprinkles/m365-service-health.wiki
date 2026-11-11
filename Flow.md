@@ -1,5 +1,3 @@
-## Flows
-
 ### Overview
 
 The application uses a Power Automate Flow to retrieve data from the API call add items to the SharePoint list.
