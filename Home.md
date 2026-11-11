@@ -1,8 +1,8 @@
 # Welcome to the M365 Service Health App
 
-The **M365 Service Health App** lets everyone in the organization see the current health of Microsoft 365 services, without needing administrator access.
+The **M365 Service Health App** lets everyone in the organization see the current health of **Microsoft 365 Services**, without needing administrator access.
 
-Service health information normally appears only in the Microsoft 365 admin center. This app makes that information available to all users through a simple, easy-to-use interface.
+Service Health information normally appears only in the Microsoft 365 admin center. This app makes that information available to all users through a simple, easy-to-use interface.
 
 ## How It Works
 
